@@ -6,6 +6,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using Core.Database.Interfaces;
+using DevExpress.Office;
 
 namespace Core.Database.Models
 {
@@ -24,8 +25,8 @@ namespace Core.Database.Models
         public DateTime? CreatedOn { get; set; }
         public Guid? ModifiedBy { get; set; }
         public DateTime? ModifiedOn { get; set; }
-        public ICloneable<Product> Products { get; set; } = new HashSet<Product>();
-        public ICloneable<Category> ChildCategoris {  get; set; } = new HashSet<Category>();
+        public ICollection<Product> Products { get; set; } = new HashSet<Product>();
+        public ICollection<Category> ChildCategoris {  get; set; } = new HashSet<Category>();
         public ICollection<Role> Roles { get; set; } = new HashSet<Role>();
     }
 }
