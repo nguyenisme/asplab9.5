@@ -1,5 +1,4 @@
-﻿
-@{
+﻿@{
     ViewData["Title"] = "Thành viên";
     Layout = "~/Areas/Admin/Views/Shared/_Admin.cshtml";
 }
@@ -105,7 +104,10 @@
 				"ajax": {
 					"url": "/Admin/Member/GetList",
 					"type": "POST",
-					"dataType": "json"
+					"dataType": "json",
+					"error": function (xhr, status, error) {
+			            toastr.error("Lỗi: Không có quyền truy cập chức năng này.");
+		            }
 				},
 				"columns": [
 					{
@@ -171,6 +173,8 @@
 					$("#Email").val(item.Email);
 					$("#GroupId").val(item.groupId).change();
 					$("#modal-default").modal('show');
+				}).fail(function (){
+					toastr.error("Lỗi: Không có quyền truy cập chức năng này.");
 				});
 		});
 		$.getJSON("/Admin/Group/GetList",
@@ -196,6 +200,9 @@
 					$("#modal-default").modal('hide');
 					toastr.success("Thông báo: Lưu thành công !!");
 					items.ajax.reload();
+				},
+				error: function() {
+					toastr.error("Lỗi: Không có quyền truy cập chức năng này.");
 				}
 			})
 		})
@@ -211,18 +218,20 @@
 				cancelButtonText: 'Hủy'
 			}).then(function (result) {
 				if (result.isConfirmed) {
-					$.get('/Admin/Group/Delete',
+					$.get('/Admin/Member/Delete',
 						{
 							id: id
 						},
 						function (data) {
 							if (data == true) {
-								toastr.success('Thông báo: Xóa nhóm quyền thành công.');
+								toastr.success('Thông báo: Xóa người dùng thành công.');
 								items.ajax.reload();
 							} else {
-								toastr.error('Lỗi: Kiểm tra lại ràng buộc toàn vẹn của nhóm quyền.');
+								toastr.error('Lỗi: Kiểm tra lại ràng buộc toàn vẹn của người dùng.');
 							}
-						});
+						}).fail(function(){
+							toastr.error("Lỗi: Không có quyền truy cập chức năng này.");
+						})
 				}
 			})
 		})

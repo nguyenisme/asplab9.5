@@ -5,6 +5,7 @@ using Web.Models.EF;
 using System.Linq.Dynamic.Core;
 using Microsoft.AspNetCore.Http.Features;
 using DevExpress.Utils.Filtering.Internal;
+using Web.Areas.Admin.Attributes;
 
 namespace Web.Areas.Admin.Controllers
 {
@@ -20,6 +21,7 @@ namespace Web.Areas.Admin.Controllers
         {
             return View();
         }
+        [Authorized(Code = "view-groups")]
         [HttpPost]
         public async Task<IActionResult> getList(jDatatable model)
         {
@@ -29,9 +31,9 @@ namespace Web.Areas.Admin.Controllers
             {
                 items = items.OrderBy(model.columns[model.order[0].column].name + ' ' + model.order[0].dir);
             }
-            if(!string.IsNullOrEmpty(model.search.value))
+            if (!string.IsNullOrEmpty(model.search.value))
             {
-                items = items.Where (i => i.Name.Contains(model.search.value));
+                items = items.Where(i => i.Name.Contains(model.search.value));
             }
             recordsTotal = items.Count();
             var data = await items.Select(i => new
@@ -39,7 +41,7 @@ namespace Web.Areas.Admin.Controllers
                 i.Id,
                 i.Name
             }).Skip(model.start).Take(model.length).ToListAsync();
-            var jsonData = new {draw = model.draw, recordsFiltered = recordsTotal, recordsTotal = recordsTotal, data = data};
+            var jsonData = new { draw = model.draw, recordsFiltered = recordsTotal, recordsTotal = recordsTotal, data = data };
             return Ok(jsonData);
         }
         [HttpGet]
@@ -49,7 +51,7 @@ namespace Web.Areas.Admin.Controllers
             var data = await items.Select(i => new { i.Id, i.Name }).ToListAsync();
             return Ok(data);
         }
-
+        [Authorized(Code = "edit-group")]        
         [HttpGet]
         public async Task<IActionResult> getItem(Guid id)
         {
@@ -60,6 +62,7 @@ namespace Web.Areas.Admin.Controllers
                 return NotFound();
             return Ok(item);
         }
+        [Authorized(Code = "save-group")]
         [HttpPost]
         public async Task<IActionResult> Save(GroupViewModels model)
         {
@@ -78,6 +81,7 @@ namespace Web.Areas.Admin.Controllers
             await _dbContext.SaveChangesAsync();
             return Ok(item);
         }
+        [Authorized(Code = "delete-group")]
         [HttpGet]
         public async Task<IActionResult> Delete(Guid id)
         {

@@ -1,10 +1,15 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using DevExpress.Utils.Filtering.Internal;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http.Features;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using System.Linq.Dynamic.Core;
+using System.Security.Cryptography;
+using System.Text;
+using Web.Areas.Admin.Attributes;
+using Web.Areas.Admin.Extensions;
 using Web.Areas.Admin.Models;
 using Web.Models.EF;
-using System.Linq.Dynamic.Core;
-using Microsoft.AspNetCore.Http.Features;
-using DevExpress.Utils.Filtering.Internal;
 
 namespace Web.Areas.Admin.Controllers
 {
@@ -16,7 +21,9 @@ namespace Web.Areas.Admin.Controllers
         public MemberController(FoodContext dbContext, Microsoft.AspNetCore.Hosting.IHostingEnvironment environment)
         {
             _dbContext = dbContext;
+            _environment = environment;
         }
+        [Authorized(Code = "view-members")]
         [HttpPost]
         public async Task<IActionResult> getList(jDatatable model)
         {
@@ -46,6 +53,7 @@ namespace Web.Areas.Admin.Controllers
         {
             return View();
         }
+        [Authorized(Code = "edit-member")]
         [HttpGet]
         public async Task<IActionResult> getItem(Guid id)
         {
@@ -56,6 +64,7 @@ namespace Web.Areas.Admin.Controllers
                 return NotFound();
             return Ok(item);
         }
+        [Authorized(Code = "save-member")]
         [HttpPost]
         public async Task<IActionResult> Save(MemberViewModel model, IFormFile Picture)
         {
@@ -79,19 +88,81 @@ namespace Web.Areas.Admin.Controllers
                 item.Password = model.Password;
             }
             item.Email = model.Email;
-            if (Picture != null) 
+            if (Picture != null)
             {
                 var path = Path.Combine(this._environment.WebRootPath, "img/user/", Picture.FileName);
                 using (FileStream stream = new FileStream(path, FileMode.Create))
                 {
                     await Picture.CopyToAsync(stream);
                     stream.Close();
-                }    
-                item.Picture = "/img/user/" + Picture.FileName;
+                }
+                item.Picture = "img/user/" + Picture.FileName;
             }
             item.GroupId = model.GroupId;
             await _dbContext.SaveChangesAsync();
             return Ok(item);
+        }
+        [Authorized(Code = "delete-member")]
+        [HttpGet]
+        public async Task<IActionResult> Delete(Guid id)
+        {
+            var memberInArticle = await _dbContext.Articles.Where(m => m.CreatedBy == id).FirstOrDefaultAsync();
+            if (memberInArticle == null)
+            {
+                var item = await _dbContext.Members.FindAsync(id);
+                _dbContext.Entry(item).State = EntityState.Deleted;
+                await _dbContext.SaveChangesAsync();
+                return Ok(true);
+            }
+            return Ok(false);
+        }
+        [HttpGet]
+        public IActionResult Login()
+        {
+            return View();
+        }
+        [HttpPost]
+        public ActionResult Login(LoginViewModel item)
+        {
+            if (string.IsNullOrWhiteSpace(item.LoginName) || string.IsNullOrWhiteSpace(item.Password))
+            {
+                ModelState.AddModelError("", "Vui lòng nhập đầy đủ tài khoản và mật khẩu.");
+                return View(item);
+            }
+
+            string md5Password = MD5Hash(item.Password);
+            var member = _dbContext.Members
+                .FirstOrDefault(i => i.LoginName == item.LoginName && i.Password == md5Password);
+
+            if (member != null)
+            {
+                HttpContext.Session.SetObject("member", member);
+                var codes = _dbContext.Authorizeds.Where(i => i.GroupId == member.GroupId).Select(i => i.Role.Code).ToList();
+                HttpContext.Session.SetObject("codes", codes);
+                return RedirectToAction("Index", "Home");
+            }
+
+            ModelState.AddModelError("", "Tài khoản hoặc mật khẩu không đúng.");
+            return View(item);
+        }
+        public IActionResult Logout()
+        {
+            HttpContext.Session.SetObject("member", null);
+            return RedirectToAction("Index", "Home", new { area = "" });
+        }
+        public string MD5Hash(string text)
+        {
+            if (string.IsNullOrEmpty(text))
+                throw new ArgumentNullException(nameof(text), "Password không được null hoặc rỗng");
+
+            using (MD5 md5H = MD5.Create())
+            {
+                byte[] data = md5H.ComputeHash(Encoding.UTF8.GetBytes(text.Trim()));
+                StringBuilder sB = new StringBuilder();
+                foreach (byte b in data)
+                    sB.Append(b.ToString("x2"));
+                return sB.ToString();
+            }
         }
     }
 }

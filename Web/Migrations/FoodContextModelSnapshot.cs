@@ -86,6 +86,14 @@ namespace Web.Migrations
                     b.HasIndex("RoleId");
 
                     b.ToTable("Authorized");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("aff5ce10-5e44-4717-ad03-36cb3d33172b"),
+                            GroupId = new Guid("4ec316f5-28d8-4f9c-8ddb-d330f9bc1460"),
+                            RoleId = new Guid("39c325cd-45a2-4b29-ac6b-c6ef5416dcd5")
+                        });
                 });
 
             modelBuilder.Entity("Core.Database.Models.Category", b =>
@@ -111,7 +119,7 @@ namespace Web.Migrations
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
 
-                    b.Property<Guid>("ParentId")
+                    b.Property<Guid?>("ParentId")
                         .HasColumnType("uniqueidentifier");
 
                     b.HasKey("Id");
@@ -119,6 +127,47 @@ namespace Web.Migrations
                     b.HasIndex("ParentId");
 
                     b.ToTable("Category");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("5155682e-a45d-4ed2-abcc-d7c893036d92"),
+                            CreatedBy = new Guid("78c27f5f-3855-4255-a38b-193363050b0e"),
+                            CreatedOn = new DateTime(2025, 8, 15, 20, 16, 1, 892, DateTimeKind.Local).AddTicks(1884),
+                            Name = "Root"
+                        },
+                        new
+                        {
+                            Id = new Guid("effd077e-ac86-4588-beb0-62d71a229eec"),
+                            CreatedBy = new Guid("78c27f5f-3855-4255-a38b-193363050b0e"),
+                            CreatedOn = new DateTime(2025, 8, 15, 20, 16, 1, 892, DateTimeKind.Local).AddTicks(1888),
+                            Name = "Authorized",
+                            ParentId = new Guid("5155682e-a45d-4ed2-abcc-d7c893036d92")
+                        },
+                        new
+                        {
+                            Id = new Guid("60808f0b-39f1-4166-9cec-70322ff3c143"),
+                            CreatedBy = new Guid("78c27f5f-3855-4255-a38b-193363050b0e"),
+                            CreatedOn = new DateTime(2025, 8, 15, 20, 16, 1, 892, DateTimeKind.Local).AddTicks(1897),
+                            Name = "Nhóm Quyền",
+                            ParentId = new Guid("effd077e-ac86-4588-beb0-62d71a229eec")
+                        },
+                        new
+                        {
+                            Id = new Guid("e080ec20-4496-456f-a109-c2f810879c22"),
+                            CreatedBy = new Guid("78c27f5f-3855-4255-a38b-193363050b0e"),
+                            CreatedOn = new DateTime(2025, 8, 15, 20, 16, 1, 892, DateTimeKind.Local).AddTicks(1901),
+                            Name = "Article",
+                            ParentId = new Guid("5155682e-a45d-4ed2-abcc-d7c893036d92")
+                        },
+                        new
+                        {
+                            Id = new Guid("24c9f1e2-5b1d-45eb-815f-b78f6d7749a0"),
+                            CreatedBy = new Guid("78c27f5f-3855-4255-a38b-193363050b0e"),
+                            CreatedOn = new DateTime(2025, 8, 15, 20, 16, 1, 892, DateTimeKind.Local).AddTicks(1907),
+                            Name = "Product",
+                            ParentId = new Guid("5155682e-a45d-4ed2-abcc-d7c893036d92")
+                        });
                 });
 
             modelBuilder.Entity("Core.Database.Models.Group", b =>
@@ -135,6 +184,13 @@ namespace Web.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Group");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("4ec316f5-28d8-4f9c-8ddb-d330f9bc1460"),
+                            Name = "Quản trị viên"
+                        });
                 });
 
             modelBuilder.Entity("Core.Database.Models.Member", b =>
@@ -188,6 +244,19 @@ namespace Web.Migrations
                     b.HasIndex("GroupId");
 
                     b.ToTable("Member");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("78c27f5f-3855-4255-a38b-193363050b0e"),
+                            CreatedOn = new DateTime(2025, 8, 15, 20, 16, 1, 892, DateTimeKind.Local).AddTicks(1768),
+                            Email = "nghiant.23th@sv.dla.edu.vn",
+                            GroupId = new Guid("4ec316f5-28d8-4f9c-8ddb-d330f9bc1460"),
+                            LoginName = "nghia",
+                            Name = "Nguyễn Thành Nghĩa",
+                            Password = "202cb962ac59075b964b07152d234b70",
+                            Picture = "/img/user/nghia.jpg"
+                        });
                 });
 
             modelBuilder.Entity("Core.Database.Models.Product", b =>
@@ -249,6 +318,22 @@ namespace Web.Migrations
                     b.HasIndex("CategoryId");
 
                     b.ToTable("Role");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("39c325cd-45a2-4b29-ac6b-c6ef5416dcd5"),
+                            CategoryId = new Guid("60808f0b-39f1-4166-9cec-70322ff3c143"),
+                            Code = "view-groups",
+                            Name = "Xem danh sách"
+                        },
+                        new
+                        {
+                            Id = new Guid("551b1504-b9b8-4ff6-9ac5-4e959c49a4cb"),
+                            CategoryId = new Guid("60808f0b-39f1-4166-9cec-70322ff3c143"),
+                            Code = "edit-group",
+                            Name = "Cập nhật"
+                        });
                 });
 
             modelBuilder.Entity("Core.Database.Models.Authorized", b =>
@@ -269,10 +354,8 @@ namespace Web.Migrations
             modelBuilder.Entity("Core.Database.Models.Category", b =>
                 {
                     b.HasOne("Core.Database.Models.Category", "Parent")
-                        .WithMany("ChildCategoris")
-                        .HasForeignKey("ParentId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .WithMany("ChildCategories")
+                        .HasForeignKey("ParentId");
 
                     b.Navigation("Parent");
                 });
@@ -306,7 +389,7 @@ namespace Web.Migrations
 
             modelBuilder.Entity("Core.Database.Models.Category", b =>
                 {
-                    b.Navigation("ChildCategoris");
+                    b.Navigation("ChildCategories");
 
                     b.Navigation("Products");
 

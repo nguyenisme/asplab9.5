@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 namespace Web.Migrations
 {
-    public partial class CreateDB : Migration
+    public partial class s1 : Migration
     {
         protected override void Up(MigrationBuilder migrationBuilder)
         {
@@ -36,7 +36,7 @@ namespace Web.Migrations
                 {
                     Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     Name = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: false),
-                    ParentId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    ParentId = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
                     CreatedBy = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
                     CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
                     ModifiedBy = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
@@ -49,8 +49,7 @@ namespace Web.Migrations
                         name: "FK_Category_Category_ParentId",
                         column: x => x.ParentId,
                         principalTable: "Category",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
+                        principalColumn: "Id");
                 });
 
             migrationBuilder.CreateTable(
@@ -155,6 +154,51 @@ namespace Web.Migrations
                         principalTable: "Role",
                         principalColumn: "Id");
                 });
+
+            migrationBuilder.InsertData(
+                table: "Category",
+                columns: new[] { "Id", "CreatedBy", "CreatedOn", "ModifiedBy", "ModifiedOn", "Name", "ParentId" },
+                values: new object[] { new Guid("5155682e-a45d-4ed2-abcc-d7c893036d92"), new Guid("78c27f5f-3855-4255-a38b-193363050b0e"), new DateTime(2025, 8, 15, 20, 11, 54, 534, DateTimeKind.Local).AddTicks(719), null, null, "Root", null });
+
+            migrationBuilder.InsertData(
+                table: "Group",
+                columns: new[] { "Id", "Name" },
+                values: new object[] { new Guid("4ec316f5-28d8-4f9c-8ddb-d330f9bc1460"), "Quản trị viên" });
+
+            migrationBuilder.InsertData(
+                table: "Category",
+                columns: new[] { "Id", "CreatedBy", "CreatedOn", "ModifiedBy", "ModifiedOn", "Name", "ParentId" },
+                values: new object[,]
+                {
+                    { new Guid("24c9f1e2-5b1d-45eb-815f-b78f6d7749a0"), new Guid("78c27f5f-3855-4255-a38b-193363050b0e"), new DateTime(2025, 8, 15, 20, 11, 54, 534, DateTimeKind.Local).AddTicks(776), null, null, "Product", new Guid("5155682e-a45d-4ed2-abcc-d7c893036d92") },
+                    { new Guid("e080ec20-4496-456f-a109-c2f810879c22"), new Guid("78c27f5f-3855-4255-a38b-193363050b0e"), new DateTime(2025, 8, 15, 20, 11, 54, 534, DateTimeKind.Local).AddTicks(771), null, null, "Article", new Guid("5155682e-a45d-4ed2-abcc-d7c893036d92") },
+                    { new Guid("effd077e-ac86-4588-beb0-62d71a229eec"), new Guid("78c27f5f-3855-4255-a38b-193363050b0e"), new DateTime(2025, 8, 15, 20, 11, 54, 534, DateTimeKind.Local).AddTicks(725), null, null, "Authorized", new Guid("5155682e-a45d-4ed2-abcc-d7c893036d92") }
+                });
+
+            migrationBuilder.InsertData(
+                table: "Member",
+                columns: new[] { "Id", "CreatedBy", "CreatedOn", "Email", "GroupId", "LastLogin", "LoginName", "ModifiedBy", "ModifiedOn", "Name", "Password", "Picture" },
+                values: new object[] { new Guid("78c27f5f-3855-4255-a38b-193363050b0e"), null, new DateTime(2025, 8, 15, 20, 11, 54, 534, DateTimeKind.Local).AddTicks(652), "nghiant.23th@sv.dla.edu.vn", new Guid("4ec316f5-28d8-4f9c-8ddb-d330f9bc1460"), null, "nghia", null, null, "Nguyễn Thành Nghĩa", "202cb962ac59075b964b07152d234b70", "/img/user/nghia.jpg" });
+
+            migrationBuilder.InsertData(
+                table: "Category",
+                columns: new[] { "Id", "CreatedBy", "CreatedOn", "ModifiedBy", "ModifiedOn", "Name", "ParentId" },
+                values: new object[] { new Guid("60808f0b-39f1-4166-9cec-70322ff3c143"), new Guid("78c27f5f-3855-4255-a38b-193363050b0e"), new DateTime(2025, 8, 15, 20, 11, 54, 534, DateTimeKind.Local).AddTicks(731), null, null, "Nhóm Quyền", new Guid("effd077e-ac86-4588-beb0-62d71a229eec") });
+
+            migrationBuilder.InsertData(
+                table: "Role",
+                columns: new[] { "Id", "CategoryId", "Code", "Name" },
+                values: new object[] { new Guid("39c325cd-45a2-4b29-ac6b-c6ef5416dcd5"), new Guid("60808f0b-39f1-4166-9cec-70322ff3c143"), "view-group", "Xem danh sách" });
+
+            migrationBuilder.InsertData(
+                table: "Role",
+                columns: new[] { "Id", "CategoryId", "Code", "Name" },
+                values: new object[] { new Guid("551b1504-b9b8-4ff6-9ac5-4e959c49a4cb"), new Guid("60808f0b-39f1-4166-9cec-70322ff3c143"), "edit-group", "Cập nhật" });
+
+            migrationBuilder.InsertData(
+                table: "Authorized",
+                columns: new[] { "Id", "GroupId", "RoleId" },
+                values: new object[] { new Guid("5aead1dd-ef3e-46d2-86b0-a3aac1f3dbaa"), new Guid("4ec316f5-28d8-4f9c-8ddb-d330f9bc1460"), new Guid("39c325cd-45a2-4b29-ac6b-c6ef5416dcd5") });
 
             migrationBuilder.CreateIndex(
                 name: "IX_Authorized_GroupId",
